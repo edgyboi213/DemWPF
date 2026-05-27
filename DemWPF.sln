@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36623.8 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DemWPF", "DemWPF\DemWPF.csproj", "{42BDB402-57D8-4E4A-A7CD-D79F484E5DBF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{42BDB402-57D8-4E4A-A7CD-D79F484E5DBF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{42BDB402-57D8-4E4A-A7CD-D79F484E5DBF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{42BDB402-57D8-4E4A-A7CD-D79F484E5DBF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{42BDB402-57D8-4E4A-A7CD-D79F484E5DBF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B37B12B2-6BFF-4BC4-9789-B6C0032BCE1F}
+	EndGlobalSection
+EndGlobal
