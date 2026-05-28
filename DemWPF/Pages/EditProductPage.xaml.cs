@@ -68,6 +68,12 @@ namespace DemWPF.Pages
 
             var image = new BitmapImage(new Uri(dialog.FileName));
 
+            if (image.Width > 300 && image.Height > 200)
+            {
+                MessageBox.Show("Невозможно добавить картинку: слишком большой размер");
+                return;
+            }
+
             var folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images");
             Directory.CreateDirectory(folder);
 

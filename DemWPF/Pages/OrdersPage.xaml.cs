@@ -13,14 +13,14 @@ namespace DemWPF.Pages
     public partial class OrdersPage : Page
     {
         private Frame _frame;
-        private User _user;
+        private User _currentUser;
         private readonly ShopContext _context = new();
 
         public OrdersPage(Frame frame, User user)
         {
             InitializeComponent();
             _frame = frame;
-            _user = user;
+            _currentUser = user;
 
             LoadOrders();
         }
@@ -35,18 +35,18 @@ namespace DemWPF.Pages
 
         private void AddButton_Click(object sender, RoutedEventArgs e)
         {
-            _frame.Navigate(new EditOrderPage(_frame, null, null));
+            _frame.Navigate(new EditOrderPage(_frame, _currentUser, null, null));
         }
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
-            _frame.Navigate(new ProductPage(_frame, _user));
+            _frame.Navigate(new ProductPage(_frame, _currentUser));
         }
 
         private void OrderListView_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             if (OrderListView.SelectedItem is OrderedProduct orderedProduct)
-                _frame.Navigate(new EditOrderPage(_frame, orderedProduct.OrderId, orderedProduct.ProductId));
+                _frame.Navigate(new EditOrderPage(_frame, _currentUser, orderedProduct.OrderId, orderedProduct.ProductId));
         }
     }
 }

@@ -13,9 +13,10 @@ namespace DemWPF.Pages
     {
         private Frame _frame;
         private OrderedProduct _orderedProduct;
-        private readonly ShopContext _context;
+        private User _currentUser;
+        private readonly ShopContext _context = new ShopContext();
 
-        public EditOrderPage(Frame frame, int? orderId, int? productId)
+        public EditOrderPage(Frame frame, User user, int? orderId, int? productId)
         {
             InitializeComponent();
             _frame = frame;
@@ -24,6 +25,14 @@ namespace DemWPF.Pages
 
             if (orderId.HasValue && productId.HasValue)
                 LoadOrder(orderId.Value, productId.Value);
+            else
+            {
+                // Создаём пустые объекты для нового заказа
+                _orderedProduct = new OrderedProduct
+                {
+                    Order = new Order()
+                };
+            }
         }
 
         private void LoadLists()
@@ -33,6 +42,9 @@ namespace DemWPF.Pages
                 "Новый",
                 "Завершен"
             };
+
+            using var context = new ShopContext();
+            PickupPoint.ItemsSource = context.PickUpPoints.ToList();
         }
 
         private void LoadOrder(int orderId, int productId)
@@ -57,43 +69,78 @@ namespace DemWPF.Pages
 
         private void SaveButton_Click(object sender, RoutedEventArgs e)
         {
-            using var context = new ShopContext();
-            _orderedProduct.Product = context.Products.First(x => x.Article == ArticleBox.Text);
-            if (_orderedProduct.Product == null)
+            // 1. Валидация
+            var product = _context.Products
+                .FirstOrDefault(x => x.Article == ArticleBox.Text);
+
+            if (product == null)
             {
                 MessageBox.Show("Указанный артикул не существует");
                 return;
             }
+            if (StatusBox.SelectedItem == null)
+            {
+                MessageBox.Show("Выберите статус");
+                return;
+            }
+            if (OrderDatePicker.SelectedDate == null)
+            {
+                MessageBox.Show("Укажите дату заказа");
+                return;
+            }
 
-            _orderedProduct.Product.Article = ArticleBox.Text;
-            _orderedProduct.Order.Status = StatusBox.SelectedItem?.ToString();
-            _orderedProduct.Order.OrderDate = DateOnly.FromDateTime(OrderDatePicker.SelectedDate.Value.Date);
+            // 2. Заполняем объект
+            _orderedProduct.Product = product;
+            _orderedProduct.Order.Status = StatusBox.SelectedItem.ToString();
+            _orderedProduct.Order.OrderDate = DateOnly.FromDateTime(OrderDatePicker.SelectedDate.Value);
             _orderedProduct.Order.DeliveryDate = DateOnly.FromDateTime(DeliveryDatePicker.SelectedDate.Value);
             _orderedProduct.Order.Code = int.Parse(CodeTextBox.Text);
-            _orderedProduct.Order.PickupPoint = (PickUpPoint)PickupPoint.SelectedItem;
+            var selectedPoint = (PickUpPoint)PickupPoint.SelectedItem;
+            _orderedProduct.Order.PickupPointId = selectedPoint.Id;
 
-            if (context.OrderedProducts.Any(o => o.OrderId == _orderedProduct.OrderId && o.ProductId == _orderedProduct.ProductId))
+            // 3. Обновление или добавление
+            bool exists = _context.OrderedProducts
+                .Any(o => o.OrderId == _orderedProduct.OrderId
+                       && o.ProductId == _orderedProduct.ProductId);
+
+            if (exists)
             {
-                context.Orders.Update(_orderedProduct.Order);
-                context.OrderedProducts.Update(_orderedProduct);
+                _context.Orders.Update(_orderedProduct.Order);
+                _context.OrderedProducts.Update(_orderedProduct);
             }
             else
             {
-                context.Orders.Add(_orderedProduct.Order);
-                context.OrderedProducts.Add(_orderedProduct);
+                _orderedProduct.Order.UserId = 7;
+                _context.Orders.Add(_orderedProduct.Order);
+                _context.OrderedProducts.Add(_orderedProduct);
             }
-            context.SaveChanges();
+
+            _context.SaveChanges();
             _frame.Navigate(new OrdersPage(_frame, null));
         }
 
         private void DeleteButton_Click(object sender, RoutedEventArgs e)
         {
-            _frame.Navigate(new OrdersPage(_frame, null));
+            using var context = new ShopContext();
+
+            try
+            {
+                context.OrderedProducts.Remove(_orderedProduct);
+                context.Orders.Remove(_orderedProduct.Order);
+
+                context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+
+            _frame.Navigate(new OrdersPage(_frame, _currentUser));
         }
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
-            _frame.Navigate(new OrdersPage(_frame, null));
+            _frame.Navigate(new OrdersPage(_frame, _currentUser));
         }
     }
 }
